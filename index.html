@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Slideshow Automático</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+    }
+    img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border: 5px solid white;
+      box-shadow: 0 0 20px black;
+    }
+  </style>
+</head>
+<body>
+  <img id="slideshow" src="" alt="Imagem" />
+
+  <script>
+    const urlCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRjaMangpgzJWQCTZIZ0LJ31xOGj2GTEKzVpQg854n6egtFfanZv2WKDfOJfGGgC4RPXrxBHYQHKt0W/pub?gid=0&single=true&output=csv";
+
+    async function carregarImagens() {
+      const resposta = await fetch(urlCSV);
+      const texto = await resposta.text();
+      const linhas = texto.trim().split('\n').slice(1); // remove cabeçalho
+
+      const links = linhas.map(l => {
+        const partes = l.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+        return partes && partes[1] ? partes[1].replace(/"/g, '') : '';
+      }).filter(link => link !== '');
+
+      let indice = 0;
+      const img = document.getElementById('slideshow');
+
+      function mostrarProxima() {
+        img.src = links[indice];
+        indice = (indice + 1) % links.length;
+      }
+
+      mostrarProxima();
+      setInterval(mostrarProxima, 3000); // troca a cada 3 segundos
+    }
+
+    carregarImagens();
+  </script>
+</body>
+</html>
